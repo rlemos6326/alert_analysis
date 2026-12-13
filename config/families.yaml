@@ -1,0 +1,12 @@
+# Keyword families: the fallback when there are too few distinct alerts for clustering (section 9.1).
+# Generic words only, never alert text. The first family whose keyword appears in the alert description wins.
+disk and storage: [disk, storage, volume, inode, filesystem]
+cpu and load: [cpu, load, throttl]
+memory: [memory, oom, heap, swap]
+network and latency: [latency, network, timeout, packet, dns]
+certificates: [certificate, cert, tls, ssl, expiry]
+databases and replication: [database, replication, query, deadlock]
+queues and jobs: [queue, backlog, job, batch, cron]
+availability: [heartbeat, down, unreachable, health]
+errors: [error, exception, fail]
+containers: [pod, container, restart]

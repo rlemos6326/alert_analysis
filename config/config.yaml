@@ -1,0 +1,50 @@
+# Thresholds and layout overrides only. Never put alert text in this file.
+
+top_n: 10
+min_count_for_ranking: 3
+pareto_levels: [0.5, 0.8]
+quadrant_cut: median            # or a percentile such as p75
+min_abs_change_per_30d: 3
+min_rel_change: 0.25
+min_abs_change_minutes: 5        # time changes also need at least this many minutes (guards tiny bases)
+mtta_missing_warn_share: 0.25    # warn when MTTA is missing on more than this share of a period's alerts
+watch: {poll_seconds: 5, settle_seconds: 10, compare_last: 3}   # local platform: scan interval, seconds a file must stay unchanged before it is read, and how many of the latest periods the automatic compare covers
+kpi_flat_tolerance: 0.05         # scoreboard: relative change below this is "flat"
+trend_flat_pct_per_30d: 5        # trend: slope below this % of the series mean per 30 days is "flat"
+trend_alpha: 0.05                # Kendall tau p-value needed to call a trend significant
+chronic: {presence: 0.75, top_share: 0.5}   # present in >= 75% of periods and in the top N in >= 50% of them
+robust_z_threshold: 3.5
+min_history_periods: 4
+min_periods_for_direction: 3
+min_periods_for_trend_test: 6
+prefer_granularity: finest      # finest | coarsest: which side forms the trend series when months fully cover a quarter. No file is ever dropped.
+severity_mix_min_share: 0.2
+top_k_flags: 20
+alias_suggestion_threshold: 0.85   # similarity for alias_suggestions.csv (suggestions only, never merged)
+targets: {mtta_minutes: null, mttr_minutes: null}   # confirmed: no targets; set minutes here if that changes
+priority_weights: {burden: 0.4, high_volume: 0.25, persistence: 0.2, trend: 0.15}
+confidence: {high_count: 30, high_periods: 6, medium_periods: 3}   # High needs both; Medium needs min_count_for_ranking and medium_periods
+what_if: {top_alerts: 5, reduction: 0.5}   # "if the top 5 alerts fell by 50%" (arithmetic, not a prediction)
+isolation_forest: {min_rows: 50, contamination: 0.05}
+ml:                                # optional section 9 features; set enabled: false to skip them all
+  enabled: true
+  families: {min_alerts: 30, k_min: 3, k_max: 12}   # TF-IDF clustering only with at least min_alerts distinct alerts
+  forecast: {min_periods: 8, min_train: 4, moving_average: 3, top_alerts: 5}
+
+# Layout overrides (section 19.2). Leave null or empty unless `inspect` says automatic matching failed.
+sheet_names: {frequency: null, breakdown: null}       # exact sheet names
+header_row: {frequency: null, breakdown: null}        # 1-based row number; null = detect
+column_aliases: {}                                    # canonical column name -> list of accepted header texts
+file_prefix: operational_incident_report              # input file name prefix (4.2)
+fiscal_year_start_month: 1                            # 1 = calendar quarters (confirmed by the user)
+duration_unit: minutes                                # unit of the MTTA/MTTR numbers: minutes | seconds | hours
+
+# Open questions from section 3. "default" = unanswered, the default assumption is used
+# and the question is listed in the report caveats.
+open_questions:
+  frequency_equals_total_per_alert: {answer: confirmed, assumption: "Equal per alert; every mismatch is a data error and is warned"}
+  extra_sheets: {answer: confirmed, assumption: "No other sheets expected; any other sheet is still ignored and logged"}
+  severity_meaning: {answer: confirmed, assumption: "HIGH/LOW is severity and urgency, HIGH more urgent"}
+  targets: {answer: confirmed, assumption: "No MTTA/MTTR targets; target flags off"}
+  calendar_quarters: {answer: confirmed, assumption: "Calendar quarters, Q1 = Jan to Mar"}
+  monthly_quarterly_overlap: {answer: confirmed, assumption: "Analyze every file; never sum overlapping dates; trends use a non-overlapping series"}
